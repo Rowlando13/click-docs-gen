@@ -34,6 +34,22 @@ click_docs_gen_enable_exec_directives = True
    assert result.output == "Hello, Alice!\n"
 ```
 
+````myst
+```{click:source}
+import click
+
+@click.command
+@click.option("--name", default="World")
+def hello(name):
+    click.echo(f"Hello, {name}!")
+```
+
+```{click:run}
+result = invoke(hello, args=["--name", "Alice"])
+assert result.output == "Hello, Alice!\n"
+```
+````
+
 Both directives run arbitrary Python with the privileges of the Sphinx
 build, so they stay disabled until `conf.py` opts in. A failing assertion
 aborts the build.
