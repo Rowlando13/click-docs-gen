@@ -36,11 +36,23 @@ click_docs_gen_enable_exec_directives = True
 
 Both directives run arbitrary Python with the privileges of the Sphinx
 build, so they stay disabled until `conf.py` opts in. A failing assertion
-aborts the build. Options: `:show-source:`/`:hide-source:`,
-`:show-results:`/`:hide-results:`, `:show-prompt:`/`:hide-prompt:`,
-`:language:`, `:emphasize-result-lines:`, and every `code-block` option.
+aborts the build.
+
+### Options
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `:show-source:` / `:hide-source:` | Show or hide the directive's Python source block. | Shown on `click:source`, hidden on `click:run` |
+| `:show-results:` / `:hide-results:` | Show or hide the rendered execution output. | Hidden on `click:source`, shown on `click:run` |
+| `:show-prompt:` / `:hide-prompt:` | Show or hide the `$` prompt line before command output. | Shown |
+| `:language:` | Override the Pygments lexer (or pass as the directive argument). | `python` (`click:source`), `shell-session` (`click:run`) |
+| `:emphasize-result-lines:` | Highlight lines in the results block (like `:emphasize-lines:` for source). | None |
+
+All Sphinx [`code-block`] options (such as `:linenos:`, `:caption:`, and
+`:emphasize-lines:`) are also supported and forwarded to the rendered blocks.
 
 [click-extra]: https://github.com/kdeldycke/click-extra
+[code-block]: https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html#directive-code-block
 
 ## Development
 
