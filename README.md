@@ -64,7 +64,7 @@ aborts the build.
 | `:language:` | Override the Pygments lexer (or pass as the directive argument). | `python` (`click:source`), `shell-session` (`click:run`) |
 | `:emphasize-result-lines:` | Highlight lines in the results block (like `:emphasize-lines:` for source). | None |
 
-All Sphinx [`code-block`] options (such as `:linenos:`, `:caption:`, and
+All Sphinx [`code-block`][code-block] options (such as `:linenos:`, `:caption:`, and
 `:emphasize-lines:`) are also supported and forwarded to the rendered blocks.
 
 [click-extra]: https://github.com/kdeldycke/click-extra
