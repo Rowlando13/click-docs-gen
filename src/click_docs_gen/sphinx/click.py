@@ -129,7 +129,7 @@ class ClickDirective(ContentOffsetMixin):
             if option_id in self.options:
                 value = self.options[option_id]
                 line = f":{option_id}:"
-                if value:
+                if value is not None:
                     line += f" {value}"
                 options.append(line)
         return options

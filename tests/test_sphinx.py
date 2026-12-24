@@ -49,8 +49,14 @@ assert "Greet someone." in result.stdout
 """
 
 
-def build(tmp_path: Path, filename: str, content: str, enable: bool = True) -> str:
-    """Build ``content`` as the root document and return its text output."""
+def build(
+    tmp_path: Path,
+    filename: str,
+    content: str,
+    enable: bool = True,
+    builder: str = "text",
+) -> str:
+    """Build ``content`` as the root document and return its output."""
     srcdir = tmp_path / "src"
     srcdir.mkdir()
     extensions = ["click_docs_gen.sphinx"]
@@ -62,14 +68,63 @@ def build(tmp_path: Path, filename: str, content: str, enable: bool = True) -> s
         "source_suffix = {'.rst': 'restructuredtext', '.md': 'markdown'}\n"
     )
     (srcdir / filename).write_text(content)
-    app = SphinxTestApp("text", srcdir=srcdir, builddir=tmp_path / "build")
+    app = SphinxTestApp(builder, srcdir=srcdir, builddir=tmp_path / "build")
     try:
         app.build()
-        out = (app.outdir / "index.txt").read_text()
+        suffix = "html" if builder == "html" else "txt"
+        out = (app.outdir / f"index.{suffix}").read_text()
         out += app.warning.getvalue()
     finally:
         app.cleanup()
     return out
+
+
+def directive_doc(syntax: str, directive: str, options: str, body: str) -> str:
+    if syntax == "rst":
+        return (
+            f".. click:{directive}::\n"
+            f"{textwrap.indent(options, '   ')}\n\n"
+            f"{textwrap.indent(body, '   ')}\n\n"
+        )
+    return f"```{{click:{directive}}}\n{options}\n\n{body}\n```\n\n"
+
+
+@pytest.mark.parametrize("syntax", ["rst", "md"])
+@pytest.mark.parametrize("directive", ["source", "run"])
+@pytest.mark.parametrize("start", [0, 1])
+def test_html_lineno_start(
+    tmp_path: Path, syntax: str, directive: str, start: int
+) -> None:
+    doc = directive_doc(syntax, "source", ":hide-source:", CLI_SOURCE)
+    body = "value = 42" if directive == "source" else "invoke(hello)"
+    doc += directive_doc(syntax, directive, f":lineno-start: {start}", body)
+    out = build(tmp_path, f"index.{syntax}", doc, builder="html")
+    assert "WARNING" not in out
+    assert "ERROR" not in out
+    assert f'class="linenos">{start}</span>' in out
+
+
+@pytest.mark.parametrize("syntax", ["rst", "md"])
+@pytest.mark.parametrize("dedent, spaces", [("0", 4), ("2", 2), ("", 0)])
+def test_html_dedent(tmp_path: Path, syntax: str, dedent: str, spaces: int) -> None:
+    source = """\
+import click
+
+@click.command()
+def indented():
+    click.echo("    indented output")
+"""
+    doc = directive_doc(syntax, "source", ":hide-source:", source)
+    doc += directive_doc(
+        syntax,
+        "run",
+        f":hide-prompt:\n:language: text\n:dedent: {dedent}",
+        "invoke(indented)",
+    )
+    out = build(tmp_path, f"index.{syntax}", doc, builder="html")
+    assert "WARNING" not in out
+    assert "ERROR" not in out
+    assert f"<pre><span></span>{' ' * spaces}indented output\n" in out
 
 
 def test_rst(tmp_path: Path) -> None:
