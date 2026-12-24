@@ -66,6 +66,8 @@ aborts the build.
 
 All Sphinx [code-block] options (such as `:linenos:`, `:caption:`, and
 `:emphasize-lines:`) are also supported and forwarded to the rendered blocks.
+`:lineno-start: 0` starts numbering at zero. `:dedent: 0` preserves
+indentation, while `:dedent:` without a value removes common indentation.
 
 [click-extra]: https://github.com/kdeldycke/click-extra
 [code-block]: https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html#directive-code-block
